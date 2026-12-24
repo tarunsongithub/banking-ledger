@@ -1,6 +1,6 @@
 # Banking Ledger API
 
-A learning project for a small money-transfer service. Built with Java 21, Spring Boot, Spring Data JPA, and PostgreSQL. Amounts use integer minor units (`amountCents`) to avoid floating-point rounding.
+A money-transfer service with double-entry bookkeeping, idempotent requests, account locking and balance reconciliation. Built with Java 21, Spring Boot, Spring Data JPA and PostgreSQL. Amounts use integer minor units (`amountCents`) to avoid floating-point rounding.
 
 ## Dashboard
 
@@ -8,31 +8,30 @@ These screenshots use fictional demo data from a local instance.
 
 ![Banking ledger dashboard overview](screenshots/dashboard-overview.png)
 
-## Database setup (native PostgreSQL on Windows)
+## Database setup (PostgreSQL)
 
-Install PostgreSQL 18 using the official Windows installer. During setup, choose a password for the PostgreSQL administrator account (`postgres`). Do not put that password in this project.
+Install PostgreSQL, then create the app's local database and login from the project folder:
 
-After installation, create the app's local database and login. From this project folder, run:
-
-```powershell
-& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -U postgres -d postgres -f .\setup-local-db.sql
+```bash
+psql -U postgres -d postgres -f setup-local-db.sql
 ```
 
-Enter the `postgres` password when prompted. The project uses the local `ledger` database and the development-only `ledger` login defined in `setup-local-db.sql`. Change that password before using the database beyond local learning.
+Enter the `postgres` password when prompted. The `ledger` login in this script is for local development only.
 
 ## Run the app
 
-```powershell
-Set-Location 'G:\banking-ledger'
-$env:JAVA_HOME = 'G:\banking-ledger\tools\jdk21\jdk-21.0.13.1+2'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-.\tools\maven\apache-maven-3.10.3\bin\mvn.cmd spring-boot:run
+Requires Java 21 and Maven 3.9 or newer.
+
+```bash
+mvn spring-boot:run
 ```
 
-Open `http://localhost:8080` for the web dashboard. It lists balances by currency and supports account creation, deposits, withdrawals, same-currency transfers, filtered account history, and reconciliation checks. The H2 local profile remains available if PostgreSQL is not running:
+Open `http://localhost:8080` for the web dashboard. It lists balances by currency and supports account creation, deposits, withdrawals, same-currency transfers, filtered account history, and reconciliation checks.
 
-```powershell
-.\tools\maven\apache-maven-3.10.3\bin\mvn.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+If PostgreSQL is not running, use the H2 local profile:
+
+```bash
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
 ![Account cards and filtered transaction history](screenshots/accounts-and-history.png)
@@ -61,7 +60,7 @@ Example deposit request:
 {"accountId":"...","amountCents":1250}
 ```
 
-A deposit writes two entries in one database transaction: a debit to a logical external clearing account and a credit to the customer account. A withdrawal debits the customer account and credits a payout-clearing account in the same transaction. Both operations reject insufficient funds where applicable and use idempotency keys to prevent duplicate changes.
+A deposit writes two entries in one database transaction: a debit to a logical external clearing account and a credit to the customer account. A withdrawal debits the customer account and credits a payout-clearing account in the same transaction. Withdrawals reject insufficient funds, and both operations use idempotency keys to prevent duplicate changes.
 
 ![Deposit, withdrawal, and transfer forms](screenshots/ledger-operations.png)
 
@@ -75,10 +74,10 @@ Transfers require both accounts to use the same currency and the source to have 
 
 ## Tests and CI
 
-Run the integration suite with the local JDK and Maven:
+Run the integration suite with Maven:
 
-```powershell
-.\tools\maven\apache-maven-3.10.3\bin\mvn.cmd test
+```bash
+mvn test
 ```
 
 Tests use an isolated in-memory H2 database. GitHub Actions runs the same suite on pushes and pull requests. The reconciliation endpoint checks that each transaction balances by currency and that each stored account balance matches its customer ledger entries. It cannot compare clearing-account totals with an outside bank because this demo has no external payment connection.
