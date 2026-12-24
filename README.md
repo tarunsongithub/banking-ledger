@@ -83,4 +83,4 @@ Run the integration suite with the local JDK and Maven:
 
 Tests use an isolated in-memory H2 database. GitHub Actions runs the same suite on pushes and pull requests. The reconciliation endpoint checks that each transaction balances by currency and that each stored account balance matches its customer ledger entries. It cannot compare clearing-account totals with an outside bank because this demo has no external payment connection.
 
-This is a portfolio learning service, not a real banking system.
+This is not a real banking system.
