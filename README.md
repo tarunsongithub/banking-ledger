@@ -2,6 +2,12 @@
 
 A learning project for a small money-transfer service. Built with Java 21, Spring Boot, Spring Data JPA, and PostgreSQL. Amounts use integer minor units (`amountCents`) to avoid floating-point rounding.
 
+## Dashboard
+
+These screenshots use fictional demo data from a local instance.
+
+![Banking ledger dashboard overview](screenshots/dashboard-overview.png)
+
 ## Database setup (native PostgreSQL on Windows)
 
 Install PostgreSQL 18 using the official Windows installer. During setup, choose a password for the PostgreSQL administrator account (`postgres`). Do not put that password in this project.
@@ -29,6 +35,8 @@ Open `http://localhost:8080` for the web dashboard. It lists balances by currenc
 .\tools\maven\apache-maven-3.10.3\bin\mvn.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
+![Account cards and filtered transaction history](screenshots/accounts-and-history.png)
+
 ## API
 
 - `GET /api/status` — service status
@@ -55,6 +63,8 @@ Example deposit request:
 
 A deposit writes two entries in one database transaction: a debit to a logical external clearing account and a credit to the customer account. A withdrawal debits the customer account and credits a payout-clearing account in the same transaction. Both operations reject insufficient funds where applicable and use idempotency keys to prevent duplicate changes.
 
+![Deposit, withdrawal, and transfer forms](screenshots/ledger-operations.png)
+
 Example transfer request:
 
 ```json
@@ -74,4 +84,3 @@ Run the integration suite with the local JDK and Maven:
 Tests use an isolated in-memory H2 database. GitHub Actions runs the same suite on pushes and pull requests. The reconciliation endpoint checks that each transaction balances by currency and that each stored account balance matches its customer ledger entries. It cannot compare clearing-account totals with an outside bank because this demo has no external payment connection.
 
 This is a portfolio learning service, not a real banking system.
-
