@@ -1,0 +1,15 @@
+# Build output
+/target/
+
+# Local database and downloaded toolchain
+/data/
+/tools/
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
